@@ -42,7 +42,10 @@ cmake --build build --config Release
 Run:
 
 - The build copies assets next to the executable.
-- Run the produced `bomberman` executable from the build output directory.
+- The native executable sets its working directory to its own folder on startup.
+  This means you can launch it from anywhere and it will still find `maps/` and textures,
+  as long as the assets folders are next to the executable.
+- Run the produced `bomberman` executable.
 
 ### Linux (Secondary)
 
