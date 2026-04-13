@@ -26,34 +26,57 @@ find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
 find_package(DevIL REQUIRED)
 
+set(_bomberman_devil_include_dir "")
+if(DEFINED IL_INCLUDE_DIR)
+  set(_bomberman_devil_include_dir "${IL_INCLUDE_DIR}")
+elseif(DEFINED IL_INCLUDE_DIRS)
+  set(_bomberman_devil_include_dir "${IL_INCLUDE_DIRS}")
+endif()
+
+set(_bomberman_missing_devil_targets "")
+
 if(NOT TARGET DevIL::IL)
-  add_library(DevIL::IL INTERFACE IMPORTED)
-  if(DEFINED IL_INCLUDE_DIR)
-    set_property(TARGET DevIL::IL PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${IL_INCLUDE_DIR}")
-  endif()
   if(DEFINED IL_LIBRARIES)
+    add_library(DevIL::IL INTERFACE IMPORTED)
+    if(_bomberman_devil_include_dir)
+      set_property(TARGET DevIL::IL PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_bomberman_devil_include_dir}")
+    endif()
     set_property(TARGET DevIL::IL PROPERTY INTERFACE_LINK_LIBRARIES "${IL_LIBRARIES}")
+  else()
+    list(APPEND _bomberman_missing_devil_targets "DevIL::IL (missing IL_LIBRARIES)")
   endif()
 endif()
 
 if(NOT TARGET DevIL::ILU)
-  add_library(DevIL::ILU INTERFACE IMPORTED)
-  if(DEFINED IL_INCLUDE_DIR)
-    set_property(TARGET DevIL::ILU PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${IL_INCLUDE_DIR}")
-  endif()
   if(DEFINED ILU_LIBRARIES)
+    add_library(DevIL::ILU INTERFACE IMPORTED)
+    if(_bomberman_devil_include_dir)
+      set_property(TARGET DevIL::ILU PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_bomberman_devil_include_dir}")
+    endif()
     set_property(TARGET DevIL::ILU PROPERTY INTERFACE_LINK_LIBRARIES "${ILU_LIBRARIES}")
+  else()
+    list(APPEND _bomberman_missing_devil_targets "DevIL::ILU (missing ILU_LIBRARIES)")
   endif()
 endif()
 
 if(NOT TARGET DevIL::ILUT)
-  add_library(DevIL::ILUT INTERFACE IMPORTED)
-  if(DEFINED IL_INCLUDE_DIR)
-    set_property(TARGET DevIL::ILUT PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${IL_INCLUDE_DIR}")
-  endif()
   if(DEFINED ILUT_LIBRARIES)
+    add_library(DevIL::ILUT INTERFACE IMPORTED)
+    if(_bomberman_devil_include_dir)
+      set_property(TARGET DevIL::ILUT PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_bomberman_devil_include_dir}")
+    endif()
     set_property(TARGET DevIL::ILUT PROPERTY INTERFACE_LINK_LIBRARIES "${ILUT_LIBRARIES}")
+  else()
+    list(APPEND _bomberman_missing_devil_targets "DevIL::ILUT (missing ILUT_LIBRARIES)")
   endif()
+endif()
+
+if(_bomberman_missing_devil_targets)
+  message(FATAL_ERROR
+    "DevIL was found but does not provide imported targets, and legacy variables are missing.\n"
+    "Missing: ${_bomberman_missing_devil_targets}\n"
+    "Provide imported targets via your DevIL package, or set the legacy vars (IL_INCLUDE_DIR/IL_INCLUDE_DIRS and IL*_LIBRARIES)."
+  )
 endif()
 
 target_link_libraries(bomberman PRIVATE
@@ -64,10 +87,14 @@ target_link_libraries(bomberman PRIVATE
   DevIL::ILUT
 )
 
-add_custom_command(
-  TARGET bomberman
-  POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_directory
-          "${CMAKE_SOURCE_DIR}/packages/assets"
-          "$<TARGET_FILE_DIR:bomberman>"
-)
+if(EXISTS "${BOMBERMAN_ASSETS_DIR}")
+  add_custom_command(
+    TARGET bomberman
+    POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${BOMBERMAN_ASSETS_DIR}"
+            "$<TARGET_FILE_DIR:bomberman>"
+  )
+else()
+  message(STATUS "BOMBERMAN_ASSETS_DIR does not exist: ${BOMBERMAN_ASSETS_DIR} (skipping native asset copy)")
+endif()
