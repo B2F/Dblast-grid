@@ -439,9 +439,9 @@ void menuMouse(int button, int etat, int x, int y){
 //--------------------------------------------
 
 void gameMenuMouse(int button, int etat, int x, int y){
-                              
-               x = x * menuWindow.getInitialWidth() / menuWindow.getCurrentWidth() ; 
-               y = y * menuWindow.getInitialHeight() / menuWindow.getCurrentHeight() ;
+                               
+               x = x * gameWindow.getInitialWidth() / gameWindow.getCurrentWidth() ; 
+               y = y * gameWindow.getInitialHeight() / gameWindow.getCurrentHeight() ;
                
                //debug : 
                //std::cout << "mouse: " << x << " " << y << "\n" ;
@@ -449,27 +449,37 @@ void gameMenuMouse(int button, int etat, int x, int y){
                switch(button){
         			case GLUT_LEFT_BUTTON:
         			{
-        				if(etat==GLUT_DOWN && gameWindowState == 0)
-        				{
-                    		if( mouseX > 15 && mouseX < 185 && mouseY > 390 && mouseY < 560){
-                                gameWindowState = 1 ;
-                                numberOfPlayers = 2 ;
-                                gameReset = true ;
-                            }
-                            if( mouseX > 215 && mouseX < 385 && mouseY > 390 && mouseY < 560){     
-                                gameWindowState = 1 ;
-                                numberOfPlayers = 3 ;
-                                gameReset = true ;
-                            }
-                            if( mouseX > 415 && mouseX < 585 && mouseY > 390 && mouseY < 560){
-                                gameWindowState = 1 ;
-                                numberOfPlayers = 4 ;
-                                gameReset = true ;
-                            }
-                            if( mouseX > 450 && mouseX < 575 && mouseY > 5 && mouseY < 55 )
-                                gameWindowState = 1 ;
-                                
-                        }
+					if(etat==GLUT_DOWN && gameWindowState == 0)
+					{
+
+                             const int h = gameWindow.getInitialHeight();
+                             const int selectionSize = 170;
+                             const int ySel = (h - selectionSize) / 2 - 10;
+
+                             const int gap = 20;
+                             const int x1 = 20;
+                             const int x2 = x1 + selectionSize + gap;
+                             const int x3 = x2 + selectionSize + gap;
+
+							if( x > x1 && x < (x1 + selectionSize) && y > ySel && y < (ySel + selectionSize)){
+                                 gameWindowState = 1 ;
+                                 numberOfPlayers = 2 ;
+                                 gameReset = true ;
+                             }
+							if( x > x2 && x < (x2 + selectionSize) && y > ySel && y < (ySel + selectionSize)){
+                                 gameWindowState = 1 ;
+                                 numberOfPlayers = 3 ;
+                                 gameReset = true ;
+                             }
+							if( x > x3 && x < (x3 + selectionSize) && y > ySel && y < (ySel + selectionSize)){
+                                 gameWindowState = 1 ;
+                                 numberOfPlayers = 4 ;
+                                 gameReset = true ;
+                             }
+                             if( mouseX > 450 && mouseX < 575 && mouseY > 5 && mouseY < 55 )
+                                 gameWindowState = 1 ;
+                                 
+                         }
                         
                     }break;
                  }
@@ -481,17 +491,17 @@ void gameMenuMouse(int button, int etat, int x, int y){
 //--------------------------------------------
 
 void trackMouse(int x, int y){
-                              
+                               
                if(gameWindowState == 0) {
-                   
-                   x = x * menuWindow.getInitialWidth() / menuWindow.getCurrentWidth() ; 
-                   y = y * menuWindow.getInitialHeight() / menuWindow.getCurrentHeight() ;
+                    
+                    x = x * gameWindow.getInitialWidth() / gameWindow.getCurrentWidth() ; 
+                    y = y * gameWindow.getInitialHeight() / gameWindow.getCurrentHeight() ;
                
                    mouseX = x ;
                    mouseY = y ; 
                    
                }
-               
+                
 }
 
 //------------------------------------------------------------------------------
@@ -508,11 +518,14 @@ void resize(int w, int h) {
                   menuWindow.setCurrentWidth(menuWidth) ;
                   menuWindow.setCurrentHeight(menuHeight) ;
                   
-                  glutSetWindow(Window::game);
-                  int gameWidth = w*3/4 ; int gameHeight = h ;
-                  glutReshapeWindow(gameWidth, gameHeight) ;
-                  glutPositionWindow(menuWidth,0);
-                  
+                   glutSetWindow(Window::game);
+                   int gameWidth = w*3/4 ; int gameHeight = h ;
+                   glutReshapeWindow(gameWidth, gameHeight) ;
+                   glutPositionWindow(menuWidth,0);
+
+                   gameWindow.setCurrentWidth(gameWidth) ;
+                   gameWindow.setCurrentHeight(gameHeight) ;
+                   
 }
 
 //------------------------------------------------------------------------------

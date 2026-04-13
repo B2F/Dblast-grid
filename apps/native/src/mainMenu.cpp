@@ -27,15 +27,28 @@ namespace nsMainMenu {
                 // Gestion de l'affichage :
                 glClearColor(0,0.55,0.1,0); 
                 glClear(GL_COLOR_BUFFER_BIT);      
+                const int w = gameWindow.getInitialWidth();
+                const int h = gameWindow.getInitialHeight();
+
                 //fond :
-                gameWindow.applyTexture(background_texture, 0, 0, 600, 600) ;        
-                //selection survolé :                       
-                if( mouseX > 15 && mouseX < 185 && mouseY > 390 && mouseY < 560)
-                           gameWindow.applyTexture(selection_texture, 15, 390, 170, 170) ; 
-                if( mouseX > 215 && mouseX < 385 && mouseY > 390 && mouseY < 560)     
-                           gameWindow.applyTexture(selection_texture, 215, 390, 170, 170) ; 
-                if( mouseX > 415 && mouseX < 585 && mouseY > 390 && mouseY < 560)     
-                           gameWindow.applyTexture(selection_texture, 415, 390, 170, 170) ;   
+                gameWindow.applyTexture(background_texture, 0, 0, w, h) ;
+
+                //selection survolï¿½ : (only shown on hover)
+                const int selectionSize = 170;
+                const int y = (h - selectionSize) / 2 - 22;
+
+                // 10px less spacing between squares (gap: 30 -> 20)
+                const int gap = 22;
+                const int x1 = 25;
+                const int x2 = x1 + selectionSize + gap;
+                const int x3 = x2 + selectionSize + gap;
+
+                if( mouseX > x1 && mouseX < (x1 + selectionSize) && mouseY > y && mouseY < (y + selectionSize))
+                           gameWindow.applyTexture(selection_texture, x1, y, selectionSize, selectionSize) ;
+                if( mouseX > x2 && mouseX < (x2 + selectionSize) && mouseY > y && mouseY < (y + selectionSize))     
+                           gameWindow.applyTexture(selection_texture, x2, y, selectionSize, selectionSize) ;
+                if( mouseX > x3 && mouseX < (x3 + selectionSize) && mouseY > y && mouseY < (y + selectionSize))     
+                           gameWindow.applyTexture(selection_texture, x3, y, selectionSize, selectionSize) ;
                 //curseur :
                 gameWindow.applyTexture(mouse_texture, mouseX-20, mouseY, 20, 20) ;                                                                                                         
           }
