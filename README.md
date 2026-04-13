@@ -1,9 +1,11 @@
-# Bomberman (Native C++ + Web Port)
+# Bomberman (Native C++ | Web Port Planned)
 
 Monorepo containing:
 
 - `apps/native`: legacy C++ OpenGL/GLUT implementation
 - `packages/assets`: canonical game assets shared by all apps
+
+The web port (`apps/web`) will be added later; it is not part of this repo yet.
 
 ## Repository Layout
 
@@ -13,6 +15,8 @@ packages/assets
 ```
 
 ## Build (Native)
+
+Note: CMake project files are introduced in Task 2. The commands below assume a root `CMakeLists.txt` exists; until then, CMake configure will fail.
 
 ### Windows (Primary): MSVC + vcpkg
 

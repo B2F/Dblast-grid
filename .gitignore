@@ -18,8 +18,36 @@ build/
 out/
 dist/
 
+# CMake (in-source build artifacts)
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+
+# Visual Studio / MSVC
+.vs/
+*.sln
+*.vcxproj*
+*.vcproj*
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.pdb
+*.ilk
+*.idb
+*.iobj
+*.ipdb
+*.tlog
+
 *.o
 *.obj
+
+# This repo intentionally does not track built binaries.
+# Broad ignores like *.exe/*.dll are intentional.
 *.exe
 *.dll
 *.so
