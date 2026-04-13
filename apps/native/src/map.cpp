@@ -36,7 +36,7 @@ namespace nsMap{
           
           }
           
-          // remplissage d'une chaine de caractère dans la carte
+          // remplissage d'une chaine de caractï¿½re dans la carte
           void Map::fill(std::string content) {
                 
                 int x, y, position;
@@ -51,18 +51,26 @@ namespace nsMap{
           }
           
           // chargement de la carte depuis un fichier texte
-          void Map::loadFromFile(char *path) { //lit à partir de fichier 
+          void Map::loadFromFile(char *path) { //lit ï¿½ partir de fichier 
           
                std::ifstream mapFile(path, std::ios::in ) ;
                std::string content ;
                
                if(mapFile)
                {
-                        std::string line;
-                        while(getline(mapFile, line))  // tant que l'on peut mettre la ligne dans "contenu"
-                        {
-                                content += line ;
-                        }
+                         std::string line;
+                         while(getline(mapFile, line))  // tant que l'on peut mettre la ligne dans "contenu"
+                         {
+                                 // On Linux, files with CRLF keep a trailing '\r' after getline.
+                                 // If we don't strip it, the map content shifts and collisions break.
+                                 if (!line.empty() && line.back() == '\r')
+                                         line.pop_back();
+
+                                 if (line.empty())
+                                         continue;
+
+                                 content += line ;
+                         }
                         
                         mapFile.close();
                }
@@ -103,17 +111,24 @@ namespace nsMap{
                     
           }    
           
-          //getters et setters :
-          char Map::getMatrix(int _positionX, int _positionY) {
-          
+           //getters et setters :
+           char Map::getMatrix(int _positionX, int _positionY) {
+
+                               // Treat out-of-bounds as solid wall to prevent undefined behavior.
+                               if (_positionX < 0 || _positionX >= 15 || _positionY < 0 || _positionY >= 15)
+                                       return 'x';
+
                                return pMatrix[_positionX][_positionY] ;
-          
-          }
-          
-          void Map::setMatrix(int _positionX, int _positionY, char _content) {
-          
+           
+           }
+           
+           void Map::setMatrix(int _positionX, int _positionY, char _content) {
+
+                               if (_positionX < 0 || _positionX >= 15 || _positionY < 0 || _positionY >= 15)
+                                       return;
+
                                pMatrix[_positionX][_positionY] = _content ;
-          
-          }
+           
+           }
 
 }

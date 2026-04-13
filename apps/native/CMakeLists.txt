@@ -22,6 +22,10 @@ target_include_directories(bomberman PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
+# DevIL's ILUT OpenGL helper functions (e.g. ilutGLLoadImage) are only
+# declared when ILUT_USE_OPENGL is defined.
+target_compile_definitions(bomberman PRIVATE ILUT_USE_OPENGL)
+
 find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
 find_package(DevIL REQUIRED)

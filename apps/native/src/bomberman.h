@@ -11,7 +11,7 @@ namespace nsBomberman {
           class Bomberman {
           
                 private :
-                        //attributs de déplacements :
+                        //attributs de dï¿½placements :
                         float pPositionX ;
                         float pPositionY ;
                         int pSpeed ;
@@ -53,7 +53,7 @@ namespace nsBomberman {
                         void manageBombs(nsBomb::BombsMap &bombsMap, nsMap::Map &currentMap) ;
                         bool explosionDetection(nsBomb::BombsMap map) ;                                 
                         //gestion des bonus :
-                        void Bomberman::bonusDetection(nsBonus::BonusMap &map) ;
+                        void bonusDetection(nsBonus::BonusMap &map) ;
                         //getters :
                         int getLives() ;
                         int getPlayerNumber() ;
