@@ -6,15 +6,15 @@ target_include_directories(bomberman_runtime_paths PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-add_executable(bomberman)
+add_executable(dblast)
 
-set_target_properties(bomberman PROPERTIES
+set_target_properties(dblast PROPERTIES
   CXX_STANDARD 17
   CXX_STANDARD_REQUIRED YES
   CXX_EXTENSIONS NO
 )
 
-target_sources(bomberman PRIVATE
+target_sources(dblast PRIVATE
   src/main.cpp
   src/display.cpp
   src/menu.cpp
@@ -26,13 +26,13 @@ target_sources(bomberman PRIVATE
   src/textures.cpp
 )
 
-target_include_directories(bomberman PRIVATE
+target_include_directories(dblast PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
 # DevIL's ILUT OpenGL helper functions (e.g. ilutGLLoadImage) are only
 # declared when ILUT_USE_OPENGL is defined.
-target_compile_definitions(bomberman PRIVATE ILUT_USE_OPENGL)
+target_compile_definitions(dblast PRIVATE ILUT_USE_OPENGL)
 
 find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
@@ -91,7 +91,7 @@ if(_bomberman_missing_devil_targets)
   )
 endif()
 
-target_link_libraries(bomberman PRIVATE
+target_link_libraries(dblast PRIVATE
   bomberman_runtime_paths
   OpenGL::GL
   GLUT::GLUT
@@ -115,11 +115,11 @@ add_test(NAME runtime_paths_smoke COMMAND runtime_paths_smoke)
 
 if(EXISTS "${BOMBERMAN_ASSETS_DIR}")
   add_custom_command(
-    TARGET bomberman
+    TARGET dblast
     POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${BOMBERMAN_ASSETS_DIR}"
-            "$<TARGET_FILE_DIR:bomberman>"
+            "$<TARGET_FILE_DIR:dblast>"
   )
 else()
   message(STATUS "BOMBERMAN_ASSETS_DIR does not exist: ${BOMBERMAN_ASSETS_DIR} (skipping native asset copy)")

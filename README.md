@@ -1,4 +1,4 @@
-# Bomberman (Native C++ | Web Port Planned)
+# dblast (Native C++ | Web Port Planned)
 
 Monorepo containing:
 
@@ -45,7 +45,7 @@ Run:
 - The native executable sets its working directory to its own folder on startup.
   This means you can launch it from anywhere and it will still find `maps/` and textures,
   as long as the assets folders are next to the executable.
-- Run the produced `bomberman` executable.
+- Run the produced `dblast` executable.
 
 ### Linux (Secondary)
 

@@ -663,7 +663,7 @@ int main(int argc, char *argv[])
     //-----------------------------------------------
     // Gestion de la fen�tre "mainWindow" : fen�tre m�re
     //-----------------------------------------------
-    Window::main = glutCreateWindow("Bomberman");
+    Window::main = glutCreateWindow("dblast");
         
     // Appel de la function d'affichage
     glutDisplayFunc(display);

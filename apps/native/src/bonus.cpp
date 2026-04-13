@@ -50,7 +50,7 @@ namespace nsBonus{
           
           }
           
-          /* non utilisé :           
+          /* non utilisï¿½ :           
           
           BonusMap::Reset(char *content){
           
@@ -58,7 +58,7 @@ namespace nsBonus{
           
           }*/
           
-          // répartition aléatoire des bonus :
+          // rï¿½partition alï¿½atoire des bonus :
           
           void BonusMap::randomInit(nsMap::Map map) {
           
@@ -159,29 +159,29 @@ namespace nsBonus{
           //--------------------------------------------
           
           
-          void BonusMap::display(nsDisplay::Window gameWindow, nsMap::Map map) {
-    
-           if ( texture_S == 0 )
-               texture_S = ilutGLLoadImage("bonus/bonus_speed.jpg");
-           if ( texture_B == 0 )
-               texture_B = ilutGLLoadImage("bonus/bonus_bombs.jpg");
-           if ( texture_L == 0 ) 
-               texture_L = ilutGLLoadImage("bonus/bonus_lives.jpg");
-           if ( texture_I == 0 )
-               texture_I = ilutGLLoadImage("bonus/bonus_explosion.jpg");
-           if ( texture_R == 0 )
-               texture_R = ilutGLLoadImage("bonus/malus_speed.jpg");
-           if ( texture_D == 0 )
-               texture_D = ilutGLLoadImage("bonus/malus_bombs.jpg");
-           if ( texture_A == 0 )
-               texture_A = ilutGLLoadImage("bonus/malus_lives.jpg");
-           if ( texture_P == 0 )
-               texture_P = ilutGLLoadImage("bonus/malus_impact.jpg");
-           
-           for(int y=0; y<15; y++) {
-                   for(int x=0; x<15; x++) {
-                           if(this->pMatrix[x][y] == 'S' && map.getMatrix(x,y) != 'o') {
-                                gameWindow.applyTexture(texture_S, x*40, y*40 , 40, 40 ) ;
+           void BonusMap::display(nsDisplay::Window gameWindow, nsMap::Map map) {
+     
+            if ( texture_S == 0 )
+                texture_S = ilutGLLoadImage("bonus/bonus_speed.png");
+            if ( texture_B == 0 )
+                texture_B = ilutGLLoadImage("bonus/bonus_bombs.png");
+            if ( texture_L == 0 ) 
+                texture_L = ilutGLLoadImage("bonus/bonus_lives.png");
+            if ( texture_I == 0 )
+                texture_I = ilutGLLoadImage("bonus/bonus_explosion.png");
+            if ( texture_R == 0 )
+                texture_R = ilutGLLoadImage("bonus/malus_speed.png");
+            if ( texture_D == 0 )
+                texture_D = ilutGLLoadImage("bonus/malus_bombs.png");
+            if ( texture_A == 0 )
+                texture_A = ilutGLLoadImage("bonus/malus_lives.png");
+            if ( texture_P == 0 )
+                texture_P = ilutGLLoadImage("bonus/malus_impact.png");
+            
+            for(int y=0; y<15; y++) {
+                    for(int x=0; x<15; x++) {
+                            if(this->pMatrix[x][y] == 'S' && map.getMatrix(x,y) != 'o') {
+                                 gameWindow.applyTexture(texture_S, x*40, y*40 , 40, 40 ) ;
                            }
                            if(this->pMatrix[x][y] == 'B' && map.getMatrix(x,y) != 'o') {
                                 gameWindow.applyTexture(texture_B, x*40, y*40 , 40, 40 ) ;
