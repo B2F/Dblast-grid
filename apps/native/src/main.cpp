@@ -21,6 +21,8 @@
 #include "bonus.h"
 #include "mainMenu.h"
 
+#include "runtime_paths.h"
+
 // -------------------------------------------------------------------------------
                         
 //                  Initialisation des variables
@@ -28,6 +30,15 @@
 // -------------------------------------------------------------------------------
 
 using namespace DS;
+
+namespace {
+struct CwdInitializer {
+  CwdInitializer() { nsRuntimePaths::setCwdToExecutableDirOrDie(); }
+};
+
+// Must appear before any globals that touch assets.
+const CwdInitializer gCwdInitializer;
+}  // namespace
 
 //gestion du clavier :
 bool keyMap[20] ;
@@ -41,8 +52,8 @@ int numberOfPlayers ;
 int winnerBaseTime ;
 time_t unixTime ;          
 
-//variable de fenêtre :
-int gameWindowState = 0 ; // 0 = menu principal , 1 = air de jeu, 2 = félicitations
+//variable de fenï¿½tre :
+int gameWindowState = 0 ; // 0 = menu principal , 1 = air de jeu, 2 = fï¿½licitations
 
 Window menuWindow(200,600) ;
 Window gameWindow(600,600) ;
@@ -70,7 +81,7 @@ nsBomberman::Bomberman player[4] = { nsBomberman::Bomberman(1, playground) ,
 //------------------------------------------------------------------------------
 //------------------------------------------------------------------------------
                         
-//                    déclaration des callbacks :
+//                    dï¿½claration des callbacks :
 
 //------------------------------------------------------------------------------                      
 // -----------------------------------------------------------------------------
@@ -91,17 +102,17 @@ void display(void) {
     glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);    
 
     //------------------------------------------------------------------------------
-    //                 Gestion de la fenêtre principale (air de jeu) :
+    //                 Gestion de la fenï¿½tre principale (air de jeu) :
     //------------------------------------------------------------------------------
 
-    //positionement dans la fenêtre de jeu :    
+    //positionement dans la fenï¿½tre de jeu :    
     glutSetWindow(Window::game) ;   
     
     //cache le pointeur de la souris
     glutSetCursor(GLUT_CURSOR_NONE);  
         
     //---------------------------------------------    
-    //Affichage du menu de sélection d'une partie :
+    //Affichage du menu de sï¿½lection d'une partie :
     //---------------------------------------------
     
     if( gameWindowState == 0 ) 
@@ -161,7 +172,7 @@ void display(void) {
     glutSwapBuffers() ; 
 
     //------------------------------------------------------------------------------
-    //                 Gestion de la fenêtre de menu latéral :
+    //                 Gestion de la fenï¿½tre de menu latï¿½ral :
     //------------------------------------------------------------------------------
         
     //menu :
@@ -191,7 +202,7 @@ void display(void) {
     glutSwapBuffers() ; 
 
     //------------------------------------------------------------------------------
-    //                 Réservé au débogage des cartes  :
+    //                 Rï¿½servï¿½ au dï¿½bogage des cartes  :
     //------------------------------------------------------------------------------
 
     /*for(int y=0; y<15; y++) {
@@ -233,12 +244,12 @@ void resetGame(){
 
 
 //----------------------------------
-//  touches enfoncés 
+//  touches enfoncï¿½s 
 //----------------------------------
 
 void keyPressed(unsigned char key, int x, int y) {
-    // Gestion du clavier : char key représente l'appuie d'une touche,
-    // int x et int y représentent les coordonnées de la souris     
+    // Gestion du clavier : char key reprï¿½sente l'appuie d'une touche,
+    // int x et int y reprï¿½sentent les coordonnï¿½es de la souris     
     switch (key) {
            //joueur 1
            case 'z' : //UP
@@ -308,12 +319,12 @@ void keyPressed(unsigned char key, int x, int y) {
 }
 
 //----------------------------------
-//  touches relachés
+//  touches relachï¿½s
 //----------------------------------
 
 void keyReleased(unsigned char key, int x, int y) {
-    // Gestion du clavier : char key représente l'appuie d'une touche,
-    // int x et int y représentent les coordonnées de la souris     
+    // Gestion du clavier : char key reprï¿½sente l'appuie d'une touche,
+    // int x et int y reprï¿½sentent les coordonnï¿½es de la souris     
            //joueur 1
            if(key == 'z' ) //UP
                 keyMap[0] = false ;
@@ -361,7 +372,7 @@ void keyReleased(unsigned char key, int x, int y) {
 }
 
 //----------------------------------
-// gestion des évenements clavier
+// gestion des ï¿½venements clavier
 //----------------------------------
 
 void action(nsBomberman::Bomberman &player, bool keyMap[24]){
@@ -391,7 +402,7 @@ void action(nsBomberman::Bomberman &player, bool keyMap[24]){
 //------------------------------------------------------------------------------
 
 //--------------------------------------------
-// gestion de la souris sur le menu latéral :
+// gestion de la souris sur le menu latï¿½ral :
 //--------------------------------------------
 
 void menuMouse(int button, int etat, int x, int y){
@@ -466,7 +477,7 @@ void gameMenuMouse(int button, int etat, int x, int y){
 }
 
 //--------------------------------------------
-// Récupère la position de la souris :
+// Rï¿½cupï¿½re la position de la souris :
 //--------------------------------------------
 
 void trackMouse(int x, int y){
@@ -485,7 +496,7 @@ void trackMouse(int x, int y){
 
 //------------------------------------------------------------------------------
 
-//                  Gestion du redimensionement de la fenêtre
+//                  Gestion du redimensionement de la fenï¿½tre
 
 //------------------------------------------------------------------------------
 
@@ -551,7 +562,7 @@ void sync(int value) {
 
     //--------------------------------------------------------------------------
 
-    //                  boucle des mécanismes du jeu 
+    //                  boucle des mï¿½canismes du jeu 
                
     //--------------------------------------------------------------------------
     
@@ -570,14 +581,14 @@ void sync(int value) {
 
     //-------------------------------
 
-    // Intéraction entre les joueurs :
+    // Intï¿½raction entre les joueurs :
 
     //-------------------------------
 
     for( int i = 0 ; i < numberOfPlayers ; i++ ) {
     
         //------------------------------------------------
-        // gestion des actions simultanées au clavier  :
+        // gestion des actions simultanï¿½es au clavier  :
         //------------------------------------------------                                 
         if( player[i].getLives() > 0 ) 
              action(player[i], keyMap) ;       
@@ -592,7 +603,7 @@ void sync(int value) {
         if( player[i].getLives() > 0 )
              player[i].bonusDetection(bonusMap);
         //------------------------------------------------ 
-        //         détection des explosions :
+        //         dï¿½tection des explosions :
         //------------------------------------------------    
         if( player[i].explosionDetection(bombsMap) && player[i].getLives() > 0 )
                  player[i].setRandomPosition(playground);
@@ -631,11 +642,11 @@ int main(int argc, char *argv[])
 //-----------------------------------------------
 
     glutInit(&argc, argv); //  initialisation de Glut
-    // taille de la fenêtre initiale (largeur, hauteur)
+    // taille de la fenï¿½tre initiale (largeur, hauteur)
     glutInitWindowSize(800, 600);
     // position initiale
     glutInitWindowPosition(200,200);
-    // Mode d'affichage (coulee RGB avec canal Alpha, fenêtre double buffer)
+    // Mode d'affichage (coulee RGB avec canal Alpha, fenï¿½tre double buffer)
     glutInitDisplayMode(GLUT_RGBA | GLUT_DOUBLE);
 
 //------------------------------------------------------------------------------
@@ -650,7 +661,7 @@ int main(int argc, char *argv[])
     glutTimerFunc(0, sync, 0);
     
     //-----------------------------------------------
-    // Gestion de la fenêtre "mainWindow" : fenêtre mère
+    // Gestion de la fenï¿½tre "mainWindow" : fenï¿½tre mï¿½re
     //-----------------------------------------------
     Window::main = glutCreateWindow("Bomberman");
         
@@ -661,7 +672,7 @@ int main(int argc, char *argv[])
     glutReshapeFunc(resize);
     
     //-----------------------------------------------
-    // Gestion de la fenêtre "menuWindow" : menu latéral
+    // Gestion de la fenï¿½tre "menuWindow" : menu latï¿½ral
     //----------------------------------------------- 
     
     Window::menu = glutCreateSubWindow(Window::main, 0, 0, 200, 600) ;
@@ -670,7 +681,7 @@ int main(int argc, char *argv[])
     glutKeyboardFunc(keyPressed); 
     glutKeyboardUpFunc(keyReleased); 
     
-    //gestion de la souris (menu latéral):
+    //gestion de la souris (menu latï¿½ral):
     glutMouseFunc(menuMouse);
     
     // Appel de la function d'affichage
@@ -678,7 +689,7 @@ int main(int argc, char *argv[])
     
     
     //-----------------------------------------------
-    // Gestion de la fenêtre "gameWindow" : air de jeu
+    // Gestion de la fenï¿½tre "gameWindow" : air de jeu
     //----------------------------------------------- 
     
     Window::game = glutCreateSubWindow(Window::main, 200, 0, 600, 600) ; 
@@ -697,7 +708,7 @@ int main(int argc, char *argv[])
     
     //-----------------------------------------------
 
-    // itération de la boucle principale :
+    // itï¿½ration de la boucle principale :
 
     //----------------------------------------------- 
 
@@ -705,5 +716,5 @@ int main(int argc, char *argv[])
              
         
     // exit(0) :
-    return 0; // execution réussie
+    return 0; // execution rï¿½ussie
 }
