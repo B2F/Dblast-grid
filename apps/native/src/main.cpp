@@ -7,6 +7,7 @@
 // -------------------------------------------------------------------------------
 
 #include <cstdlib>
+#include <cstdio>
 #include <iostream>
 
 #include <GL/glut.h>
@@ -38,6 +39,10 @@ struct CwdInitializer {
 
 // Must appear before any globals that touch assets.
 const CwdInitializer gCwdInitializer;
+
+const int kRoundDurationOptionsSeconds[] = {60, 120, 180, 240, 300, 0};
+const int kRoundDurationOptionCount = 6;
+const int kDefaultRoundDurationSeconds = 180;
 }  // namespace
 
 //gestion du clavier :
@@ -61,8 +66,13 @@ Window gameWindow(600,600) ;
 int mouseX ;
 int mouseY ;
 
-char *playerLives = new char[0];
-char *playerScore = new char[0];
+char playerLives[16] ;
+char playerScore[16] ;
+
+int selectedRoundDurationSeconds = kDefaultRoundDurationSeconds ;
+int roundStartTime = 0 ;
+bool roundEndByTimeout = false ;
+int roundWinnerIndex = -1 ;
 
 //initialisation des objets :
 
@@ -76,7 +86,132 @@ nsBomberman::Bomberman player[4] = { nsBomberman::Bomberman(1, playground) ,
                                   nsBomberman::Bomberman(2, playground) ,
                                   nsBomberman::Bomberman(3, playground) ,
                                   nsBomberman::Bomberman(4, playground) } ;
-                                  
+
+int getAlivePlayersCount() {
+    int alivePlayers = 0 ;
+
+    for( int i = 0 ; i < numberOfPlayers ; i++ ) {
+        if( player[i].getLives() > 0 )
+            alivePlayers++ ;
+    }
+
+    return alivePlayers ;
+}
+
+int getSingleAlivePlayerIndex() {
+    int aliveIndex = -1 ;
+
+    for( int i = 0 ; i < numberOfPlayers ; i++ ) {
+        if( player[i].getLives() > 0 ) {
+            if( aliveIndex != -1 )
+                return -1 ;
+
+            aliveIndex = i ;
+        }
+    }
+
+    return aliveIndex ;
+}
+
+bool isRoundTimerEnabled() {
+    return selectedRoundDurationSeconds > 0 ;
+}
+
+int getRemainingRoundSeconds() {
+    if( !isRoundTimerEnabled() )
+        return -1 ;
+
+    if( roundStartTime <= 0 )
+        return selectedRoundDurationSeconds ;
+
+    int currentTime = time(&unixTime) ;
+    int elapsed = currentTime - roundStartTime ;
+    int remaining = selectedRoundDurationSeconds - elapsed ;
+
+    if( remaining < 0 )
+        return 0 ;
+
+    return remaining ;
+}
+
+int getTimeoutWinnerIndex() {
+    int bestIndex = -1 ;
+    int bestLives = -1 ;
+    bool tie = false ;
+
+    for( int i = 0 ; i < numberOfPlayers ; i++ ) {
+        int playerLivesCount = player[i].getLives() ;
+
+        if( playerLivesCount <= 0 )
+            continue ;
+
+        if( playerLivesCount > bestLives ) {
+            bestLives = playerLivesCount ;
+            bestIndex = i ;
+            tie = false ;
+        }
+        else if( playerLivesCount == bestLives ) {
+            tie = true ;
+        }
+    }
+
+    if( bestIndex == -1 || tie )
+        return -1 ;
+
+    return bestIndex ;
+}
+
+void endRound(int winnerIndex, bool endedByTimeout) {
+    winnerBaseTime = time(&unixTime) ;
+    roundWinnerIndex = winnerIndex ;
+    roundEndByTimeout = endedByTimeout ;
+    gameWindowState = 2 ;
+}
+
+void checkRoundEndConditions() {
+    if( gameWindowState != 1 )
+        return ;
+
+    if( getAlivePlayersCount() <= 1 ) {
+        endRound(getSingleAlivePlayerIndex(), false) ;
+        return ;
+    }
+
+    if( isRoundTimerEnabled() && getRemainingRoundSeconds() == 0 ) {
+        endRound(getTimeoutWinnerIndex(), true) ;
+    }
+}
+
+int detectRoundDurationSelection(int x, int y, int screenWidth, int screenHeight) {
+    const int optionWidth = 85 ;
+    const int optionGap = 8 ;
+    const int optionsTotalWidth = kRoundDurationOptionCount * optionWidth + (kRoundDurationOptionCount - 1) * optionGap ;
+    const int optionsStartX = (screenWidth - optionsTotalWidth) / 2 ;
+    const int optionsY = screenHeight - 55 ;
+
+    for( int i = 0 ; i < kRoundDurationOptionCount ; i++ ) {
+        int optionX = optionsStartX + i * (optionWidth + optionGap) ;
+        if( x > optionX && x < (optionX + optionWidth)
+            && y > optionsY - 16 && y < optionsY + 6 ) {
+            return kRoundDurationOptionsSeconds[i] ;
+        }
+    }
+
+    return -1 ;
+}
+
+void formatRoundTimerText(char *buffer, int bufferSize) {
+    if( !isRoundTimerEnabled() ) {
+        std::snprintf(buffer, bufferSize, "temps : no timer") ;
+        return ;
+    }
+
+    int remaining = getRemainingRoundSeconds() ;
+    int minutes = remaining / 60 ;
+    int seconds = remaining % 60 ;
+    std::snprintf(buffer, bufferSize, "temps : %02d:%02d", minutes, seconds) ;
+}
+                                   
 // -----------------------------------------------------------------------------
 //------------------------------------------------------------------------------
 //------------------------------------------------------------------------------
@@ -116,7 +251,7 @@ void display(void) {
     //---------------------------------------------
     
     if( gameWindowState == 0 ) 
-        nsMainMenu::display(gameWindow, mouseX, mouseY) ;
+        nsMainMenu::display(gameWindow, mouseX, mouseY, selectedRoundDurationSeconds) ;
 
     //---------------------------------------------    
     //  Affichage de l'air de jeu :
@@ -143,28 +278,31 @@ void display(void) {
     
             int currentTime = time(&unixTime) ;
             if( currentTime < winnerBaseTime + 1 ) {
-                        if ( player[0].getLives() > 0 )      
-                           gameWindow.renderBitmapString(170, 250, GLUT_BITMAP_TIMES_ROMAN_24, "le joueur 1 gagne la partie" ) ;
-                        else if ( player[1].getLives() > 0 ) 
-                           gameWindow.renderBitmapString(170, 250, GLUT_BITMAP_TIMES_ROMAN_24, "le joueur 2 gagne la partie" ) ;
-                        else if ( player[2].getLives() > 0 ) 
-                           gameWindow.renderBitmapString(170, 250, GLUT_BITMAP_TIMES_ROMAN_24, "le joueur 3 gagne la partie" ) ;  
-                        else if ( player[3].getLives() > 0 ) 
-                           gameWindow.renderBitmapString(170, 250, GLUT_BITMAP_TIMES_ROMAN_24, "le joueur 4 gagne la partie" ) ; 
+                        char winnerText[64] ;
+                        if( roundWinnerIndex >= 0 ) {
+                            if( roundEndByTimeout )
+                                std::snprintf(winnerText, sizeof(winnerText), "le joueur %d gagne au temps", roundWinnerIndex + 1) ;
+                            else
+                                std::snprintf(winnerText, sizeof(winnerText), "le joueur %d gagne la partie", roundWinnerIndex + 1) ;
+                        }
+                        else {
+                            if( roundEndByTimeout )
+                                std::snprintf(winnerText, sizeof(winnerText), "temps ecoule : egalite") ;
+                            else
+                                std::snprintf(winnerText, sizeof(winnerText), "egalite") ;
+                        }
+
+                        gameWindow.renderBitmapString(120, 250, GLUT_BITMAP_TIMES_ROMAN_24, winnerText ) ;
             }
             else {
 
-                if ( player[0].getLives() > 0 )      
-                    player[0].incScore() ;
-                else if ( player[1].getLives() > 0 ) 
-                    player[1].incScore() ;
-                else if ( player[2].getLives() > 0 ) 
-                    player[2].incScore() ;
-                else if ( player[3].getLives() > 0 ) 
-                    player[3].incScore() ;
-                 
+                if( roundWinnerIndex >= 0 )
+                    player[roundWinnerIndex].incScore() ;
+                  
                 gameWindowState = 1 ;
                 gameReset = true ;
+                roundWinnerIndex = -1 ;
+                roundEndByTimeout = false ;
             
             }
                 
@@ -197,6 +335,10 @@ void display(void) {
                 menuWindow.renderBitmapString(130, 60+(80*i), GLUT_BITMAP_TIMES_ROMAN_24, playerScore ) ;
                         
             }
+
+            char roundTimerText[32] ;
+            formatRoundTimerText(roundTimerText, sizeof(roundTimerText)) ;
+            menuWindow.renderBitmapString(20, 370, GLUT_BITMAP_TIMES_ROMAN_24, roundTimerText ) ;
     }
     
     glutSwapBuffers() ; 
@@ -230,7 +372,9 @@ void resetGame(){
 
      for( int i = 0 ; i < numberOfPlayers ; i++ )            
              player[i].reset(playground);
-             
+
+     roundStartTime = time(&unixTime) ;
+              
      gameReset = false ;
 }
 
@@ -422,10 +566,8 @@ void menuMouse(int button, int etat, int x, int y){
                             if((x > 30) and (x < 180) and (y > 450) and (y < 500) ) {
                                   gameWindowState = 0 ;
                             }                
-        					if((x > 30) and (x < 180) and (y > 510) and (y < (560)) ) {
-                                   delete playerLives ;
-                                   delete playerScore ;
-                                   exit(0) ; //quitte glut 
+         				if((x > 30) and (x < 180) and (y > 510) and (y < (560)) ) {
+                                    exit(0) ; //quitte glut 
                             }
         				}
         			} 
@@ -449,8 +591,16 @@ void gameMenuMouse(int button, int etat, int x, int y){
                switch(button){
         			case GLUT_LEFT_BUTTON:
         			{
-					if(etat==GLUT_DOWN && gameWindowState == 0)
-					{
+				if(etat==GLUT_DOWN && gameWindowState == 0)
+				{
+
+                             int selectedDuration = detectRoundDurationSelection(x, y,
+                                                                                 gameWindow.getInitialWidth(),
+                                                                                 gameWindow.getInitialHeight()) ;
+                             if( selectedDuration != -1 ) {
+                                 selectedRoundDurationSeconds = selectedDuration ;
+                                 break ;
+                             }
 
                              const int h = gameWindow.getInitialHeight();
                              const int selectionSize = 170;
@@ -535,24 +685,7 @@ void resize(int w, int h) {
 //------------------------------------------------------------------------------
 
 void checkForLosers(){
-         
-         if(     // partie deux joueurs :
-                (( player[0].getLives() <= 0 || player[1].getLives() <= 0 ) && numberOfPlayers == 2 )
-                 // partie trois joueurs :
-                 || ( player[0].getLives() <= 0 && player[1].getLives() <= 0 && numberOfPlayers == 3) // 3 gagne
-                 || ( player[0].getLives() <= 0 && player[2].getLives() <= 0 && numberOfPlayers == 3) // 2 gagne  
-                 || ( player[1].getLives() <= 0 && player[2].getLives() <= 0 && numberOfPlayers == 3) // 1 gagne
-                 // parties quatre joueurs :
-                 || ( player[0].getLives() <= 0 && player[1].getLives() <= 0 && player[2].getLives() <= 0 ) // 4 gagne
-                 || ( player[0].getLives() <= 0 && player[1].getLives() <= 0 && player[3].getLives() <= 0 ) // 3 gagne
-                 || ( player[0].getLives() <= 0 && player[2].getLives() <= 0 && player[3].getLives() <= 0 ) // 2 gagne
-                 || ( player[1].getLives() <= 0 && player[2].getLives() <= 0 && player[3].getLives() <= 0 ) // 1 gagne
-                 && gameWindowState == 1 ) {
-         
-             winnerBaseTime = time(&unixTime) ;
-             gameWindowState = 2 ;
-         }            
-    
+    checkRoundEndConditions() ;
 } 
 
 //------------------------------------------------------------------------------

@@ -7,7 +7,7 @@
 
 namespace nsMainMenu {
 
-          void display(nsDisplay::Window gameWindow, int mouseX, int mouseY) ;
+          void display(nsDisplay::Window gameWindow, int mouseX, int mouseY, int selectedRoundDuration) ;
           
 }
 
