@@ -1,4 +1,6 @@
-# dblast (Native C++ | Web Port Planned)
+# Dblast, bomberman clone source code (Native C++ | Web Port Planned)
+
+![Gameplay screenshot](./screenshot.png)
 
 Monorepo containing:
 
