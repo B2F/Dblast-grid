@@ -1,3 +1,11 @@
+add_library(bomberman_runtime_paths STATIC
+  src/runtime_paths.cpp
+)
+
+target_include_directories(bomberman_runtime_paths PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
 add_executable(bomberman)
 
 set_target_properties(bomberman PROPERTIES
@@ -8,7 +16,6 @@ set_target_properties(bomberman PROPERTIES
 
 target_sources(bomberman PRIVATE
   src/main.cpp
-  src/runtime_paths.cpp
   src/display.cpp
   src/menu.cpp
   src/map.cpp
@@ -85,12 +92,26 @@ if(_bomberman_missing_devil_targets)
 endif()
 
 target_link_libraries(bomberman PRIVATE
+  bomberman_runtime_paths
   OpenGL::GL
   GLUT::GLUT
   DevIL::IL
   DevIL::ILU
   DevIL::ILUT
 )
+
+include(CTest)
+
+if(BUILD_TESTING)
+  enable_testing()
+endif()
+
+add_executable(runtime_paths_smoke
+  src/runtime_paths_smoke.cpp
+)
+target_link_libraries(runtime_paths_smoke PRIVATE bomberman_runtime_paths)
+
+add_test(NAME runtime_paths_smoke COMMAND runtime_paths_smoke)
 
 if(EXISTS "${BOMBERMAN_ASSETS_DIR}")
   add_custom_command(
