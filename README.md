@@ -16,7 +16,7 @@ packages/assets
 
 ## Build (Native)
 
-Note: CMake project files are introduced in Task 2. The commands below assume a root `CMakeLists.txt` exists; until then, CMake configure will fail.
+The repo includes a root `CMakeLists.txt`; the commands below should configure successfully.
 
 ### Windows (Primary): MSVC + vcpkg
 

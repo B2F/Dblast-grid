@@ -5,6 +5,7 @@
 *.swp
 *.swo
 *~
+*.dev
 
 # Office lock/temp
 .~lock.*
