@@ -8,6 +8,7 @@ set_target_properties(bomberman PROPERTIES
 
 target_sources(bomberman PRIVATE
   src/main.cpp
+  src/runtime_paths.cpp
   src/display.cpp
   src/menu.cpp
   src/map.cpp
