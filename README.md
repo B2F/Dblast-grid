@@ -51,6 +51,14 @@ Run:
 
 Install deps via your distro (names vary): freeglut, OpenGL/GLU, DevIL/ILUT.
 
+Ubuntu deps:
+
+```
+sudo apt-get install freeglut3-dev libdevil-dev libgl1-mesa-dev libglu1-mesa-dev
+```
+
+Configure + build:
+
 ```bash
 cmake -S . -B build
 cmake --build build
