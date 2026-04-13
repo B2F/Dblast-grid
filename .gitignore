@@ -1,1 +1,33 @@
 .worktrees/
+
+# Tooling / editor
+.opencode/
+*.swp
+*.swo
+*~
+
+# Office lock/temp
+.~lock.*
+
+# Docs not tracked
+Documentation.docx
+
+# Build outputs
+binaires/
+build/
+out/
+dist/
+
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
