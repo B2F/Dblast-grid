@@ -1,0 +1,16 @@
+xxxxxxxxxxxxxxx
+x.....1..3....x
+x.x.x.x.x.x.x.x
+x....1.o..3...x
+x.x.x.x.x.x.x.x
+x.1o.o...o..3.x
+x.x.x.x.x.x.x.x
+x.....oo......x
+x.x.x.x.x.x.x.x
+x....4...2ooo.x
+x.x.xox.x.x.x.x
+x..4.......2..x
+x.x.x.x.x.x.x.x
+x..4....2.....x
+xxxxxxxxxxxxxxx
+
